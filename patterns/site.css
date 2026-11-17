@@ -1,0 +1,461 @@
+/* Momentum site styles, written on the kit tokens (src/kit/design.css). Phone first, Night and Day both work.
+   Order: tokens, frame, top bar, shell and title blob, hero, sections, cards and fold, boxes, team, legal, news, footer, floating pill,
+   dialogs and sheet, view transitions, reduced motion. Speed rules: live backdrop blur only on glass that floats over moving content
+   (bar shell, floating pill, open panel, dialogs); the cards in the flow are static glass; nothing runs at rest. */
+
+/* ---- tokens and room: Momentum green; Day uses a white room with neutral grey ink (white text on --accent-fill keeps 4.5:1) ---- */
+html.rh{--rh-accent:#42d728;--accent-fill:color-mix(in oklab,var(--accent) 55%,#000);--vt-skel:rgba(164,177,253,.11);--vt-sheen:rgba(255,255,255,.1)}   /* page-to-page skeleton: a card's glass, one sheen */
+html.rh[data-mood="day"]{--rh-accent:#1f8a35;--rh-room:#ffffff;--rh-ink:#333333;--rh-muted:#5a5f6b;--card:#f5f6f8;
+  --rh-glass:rgba(0,0,0,.035);--rh-glass-hi:rgba(0,0,0,.06);--rh-edge:#ffffff;--frost:rgba(255,255,255,.72);
+  --vt-skel:rgba(255,255,255,.85);--vt-sheen:color-mix(in oklab,var(--accent) 12%,transparent)}
+html.rh[data-mood="night"]{--frost:rgba(22,26,40,.72)}   /* frosted bar and title: text scrolling under them is an unreadable soft blur */
+@media (prefers-reduced-motion:no-preference){html.rh{scroll-behavior:smooth}}
+html{scrollbar-gutter:stable}   /* the bar must not shift when a page is too short for a scrollbar */
+/* short pages still fill the screen: main takes the spare height, so the footer always sits at the bottom */
+body{overflow-x:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto}
+/* Night / Day: surfaces whose colours or shadows are not registered kit tokens ease between rooms instead of jumping */
+.hero,.foot,.fcol,.skel,.topbar{transition:background-color var(--dur-3) var(--ease),box-shadow var(--dur-3) var(--ease)}
+
+/* ---- frame ---- */
+main{padding-top:104px}
+main.inner{padding-top:112px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.block{width:min(1040px,100% - 32px);margin:var(--sp-5) auto 0}
+.center{text-align:center}
+.skip{position:absolute;left:16px;top:-80px;z-index:70;padding:10px 16px;border-radius:var(--r-pill);background:var(--ink);color:var(--room);font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---- top bar: logo | nav pills | languages, Night / Day, Menu. The middle cell is centred exactly (equal side cells) ---- */
+.topbar{position:fixed;top:12px;left:0;right:0;z-index:30;width:min(1120px,100% - 32px);height:56px;margin-inline:auto;padding:0 6px;gap:var(--sp-3);
+  grid-template-columns:minmax(0,1fr) auto}
+.topbar>:first-child{justify-content:flex-start}
+.topbar>:last-child{justify-content:flex-end;gap:var(--sp-2)}
+.lead{--back-w:46px;min-width:0;gap:var(--sp-2)}
+.topbar a.pill.back{flex:none;width:38px;padding:0;animation:back-in .4s var(--ease) backwards}
+.back~.brand{animation:brand-in .4s var(--ease) backwards}
+.no-intro .topbar a.pill.back,.no-intro .back~.brand{animation:none}
+@keyframes back-in{from{opacity:0;translate:-12px 0}}
+@keyframes brand-in{from{translate:calc(var(--back-w) * -1) 0}}
+.brand{min-width:0;padding-left:var(--sp-3)}
+.brand img{display:block;height:26px;width:auto;max-width:100%;object-fit:contain;object-position:left}
+.topnav,.langs{display:none;align-items:center;gap:var(--sp-1)}
+.topbar :is(a,button).pill{min-height:38px;padding:6px 14px;font-size:.9rem;font-weight:500}
+.topbar .langs a.pill{min-width:34px;padding:6px 8px;font-size:.8rem}
+.topbar .seg{width:84px;height:44px;border-radius:22px}
+.topbar .seg button{padding:0}
+.topbar .menu-btn{padding:6px 12px}
+.topbar a.pill[aria-current="page"]{box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--accent) 75%,transparent)}
+.topbar .langs a.pill[aria-current]{background-color:var(--ink);color:var(--room)}
+html.rh[data-mood="day"] .topnav a.pill{background-color:rgba(255,255,255,.85)}
+@media (hover:hover){html.rh[data-mood="day"] .topnav a.pill:hover{background-color:#ffffff}}
+/* Night / Day switch: the mood is on <html> before first paint, so the thumb and the checked icon are placed from it in CSS
+   (design.js marks the switch only after parsing, which made the thumb slide in on every load); site.js adds .ready after the first frame */
+html.rh[data-mood="day"] .seg.mode .thumb{transform:translateX(100%)}
+html.rh[data-mood="night"] .seg.mode [data-mood="night"],html.rh[data-mood="day"] .seg.mode [data-mood="day"]{color:var(--room)}
+html.rh:not(.ready) .seg.mode :is(.thumb,button){transition:none}
+/* switch feel: a press squeezes the thumb toward the other side (anchored on its own side: 200% is the day position, the scale comes after the translate),
+   it settles into place with a small overshoot; site.js drags it with resistance (.sliding) */
+@media (prefers-reduced-motion:no-preference){
+  html.rh .seg.mode .thumb{transform-origin:0 50%;transition:transform .42s var(--soft-spring),scale .2s var(--ease)}
+  html.rh[data-mood="day"] .seg.mode .thumb{transform-origin:200% 50%}
+  html.rh .seg.mode.press .thumb{scale:1.08 1}
+  html.rh .seg.mode.sliding .thumb{transition:none}
+}
+@media (max-width:480px){
+  .brand{padding-left:var(--sp-2)}
+  .lead{--back-w:42px;gap:var(--sp-1)}
+  .back~.brand{padding-left:0}
+  .back~.brand img{height:22px}
+  .topbar{gap:var(--sp-2)}
+  .topbar .seg{width:76px}
+  .topbar .menu-btn{width:44px;padding:0}
+  .menu-t{display:none}
+}
+@media (min-width:900px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .brand img{height:30px}
+  .topnav,.langs{display:flex}
+  .topbar .menu-btn{display:none}
+}
+
+/* ---- title blob: inner pages' h1 is a glass drop hanging from the bar. The capsule (span) and the two concave necks (::before, ::after)
+   are separate glass pieces with the bar's recipe, not nested, so each one blurs the page itself and the three read as one shape.
+   With a blob under it the bar drops its bottom rim and bottom highlight, so no line crosses the join ---- */
+body:has(.blob) .topbar::before{padding-bottom:0}
+body:has(.blob) .topbar{box-shadow:inset 0 var(--bw) 0 var(--edge),inset 0 0 14px -5px color-mix(in oklab,var(--edge) 50%,transparent),var(--shadow-2)}
+.blob{--nk:18px;--rim:color-mix(in oklab,var(--edge) 55%,transparent);position:fixed;z-index:30;top:68px;left:50%;translate:-50% 0;margin:0;
+  max-width:calc(100% - 32px - 2 * var(--nk));font-size:1.25rem;font-weight:var(--w-semibold);letter-spacing:-.02em;line-height:1.2;text-align:center}
+.blob>span{display:block;overflow:hidden;padding:9px 22px 11px;border:var(--bw-rim) solid var(--rim);border-top:0;border-radius:0 0 22px 22px;white-space:nowrap;text-overflow:ellipsis;
+  box-shadow:inset 0 -1px 1px color-mix(in oklab,var(--edge) 35%,transparent),inset 0 0 14px -5px color-mix(in oklab,var(--edge) 50%,transparent)}
+.blob::before,.blob::after{content:"";position:absolute;top:0;width:var(--nk);height:var(--nk);
+  background-image:radial-gradient(circle at var(--cx) 100%,transparent var(--nk),var(--rim) var(--nk),var(--rim) calc(var(--nk) + var(--bw-rim)),transparent calc(var(--nk) + var(--bw-rim)));
+  -webkit-mask-image:radial-gradient(circle at var(--cx) 100%,transparent calc(var(--nk) - .5px),#000 var(--nk));mask-image:radial-gradient(circle at var(--cx) 100%,transparent calc(var(--nk) - .5px),#000 var(--nk))}
+.blob::before{right:100%;--cx:0%}
+.blob::after{left:100%;--cx:100%}
+
+/* ---- shell: JS draws one glass shape (bar + necks + capsule) in .shell and adds html.shaped; the pieces above then keep only their
+   text and layout, so no second blur, edge or rim exists at the seams. Without JS the pieces above stay as they are ---- */
+.shell,.shell>*{position:fixed;top:0;left:0;pointer-events:none}
+.shell{z-index:29}
+.shell svg{position:absolute;inset:0}
+.shell-sh svg{filter:drop-shadow(0 2px 3px rgb(var(--sh) / .1)) drop-shadow(0 8px 10px rgb(var(--sh) / .2));transition:filter var(--dur-3) var(--ease)}   /* the kit's --shadow-2, outside the shape only */
+.shell-glass{background-image:linear-gradient(155deg,rgb(255 255 255 / .14),rgb(255 255 255 / 0) 42%)}
+.topbar,.blob>span,.blob::before,.blob::after,.shell-glass{background-color:var(--frost);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6)}
+html.shaped .topbar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.shaped .topbar::before,html.shaped .blob::before,html.shaped .blob::after{display:none}
+html.shaped .blob>span{background:none;box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---- hero: one glass card that clears the bar ---- */
+.hero{width:min(1040px,100% - 32px);margin-inline:auto;gap:var(--sp-5);text-align:center}
+.hero .display{max-width:none;font-size:clamp(2rem,7vw,2.7rem)}
+.hero .lede{max-width:640px;font-size:1.125rem;text-wrap:balance}
+.hero .lede strong{color:var(--ink);font-weight:var(--w-semibold)}
+.milestones{list-style:none;margin:0;padding:0;width:100%;max-width:640px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.milestones li{position:relative;padding:4px var(--sp-3);text-align:center}
+.milestones li+li::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:linear-gradient(transparent,var(--muted),transparent);opacity:.45}
+.milestones b{display:block;font-size:clamp(2rem,5vw,2.8rem);font-weight:var(--w-semibold);letter-spacing:-.03em;line-height:1;color:var(--accent)}
+.milestones span{display:block;margin-top:var(--sp-2);color:var(--muted);font-size:.85rem;line-height:1.35;overflow-wrap:break-word;hyphens:auto}
+.milestones.four{max-width:none;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4) 0}
+.milestones.four li:nth-child(odd)::before{display:none}
+@media (min-width:821px){.hero .display{white-space:nowrap;font-size:clamp(2rem,3.2vw,2.7rem)}}
+@media (max-width:420px){.milestones li{padding-inline:var(--sp-1)}.milestones span{font-size:.8rem}}
+@media (min-width:700px){.milestones.four{grid-template-columns:repeat(4,minmax(0,1fr))}.milestones.four li:nth-child(odd)::before{display:block}.milestones.four li:first-child::before{display:none}}
+
+/* ---- sections: small label with a hairline running to both page edges, then a centred heading; rows of cards ---- */
+.sec{padding:48px 0}
+.sec-label{display:flex;align-items:center;gap:var(--sp-3);width:100vw;margin:0 0 var(--sp-3) calc(50% - 50vw);padding-inline:var(--sp-4);box-sizing:border-box;
+  color:var(--muted);font-weight:var(--w-semibold);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+.sec-label::before,.sec-label::after{content:"";flex:1;height:1px;background:var(--muted);opacity:.5}
+.sec h2{margin:0 0 var(--sp-5);text-align:center;font-weight:var(--w-semibold);font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;letter-spacing:-.025em}
+.page-intro{max-width:60ch;text-align:center;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-4)}
+/* card rows: n cards on one line from 1100px, fewer equal columns below, one under 600px. start keeps an opened card from stretching its
+   neighbours; .even rows have no fold and stretch instead */
+.row{--n:3;position:relative;display:grid;align-content:start;grid-template-columns:minmax(0,1fr);gap:var(--sp-4);align-items:start}
+.row.even{align-items:stretch}
+.row.n2{--n:2}.row.n4{--n:4}.row.n5{--n:5}.row.n6{--n:6}
+@media (min-width:600px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:800px){.row.n3,.row.n5,.row.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:821px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.row:not(.n6){grid-template-columns:repeat(var(--n),minmax(0,1fr))}}
+
+/* ---- pills: no rainbow rim; the main action (.cta) is accent-tinted glass with an accent outline ---- */
+html.rh :is(a,button).pill::after{display:none}
+html.rh :is(a,button).pill.cta{--pill-bg:color-mix(in oklab,var(--accent) 20%,var(--glass));--pill-sh:inset 0 0 0 1.5px color-mix(in oklab,var(--accent) 75%,transparent),var(--shadow-1);
+  background-color:var(--pill-bg);box-shadow:var(--pill-sh)}
+@media (hover:hover){html.rh :is(a,button).pill.cta:hover{background-color:color-mix(in oklab,var(--accent) 32%,var(--glass))}}
+
+/* ---- static glass: cards in the flow sit over the fixed, smooth room, so a live blur (and the kit's lens) adds nothing but cost; they
+   keep the glass fill and edge light. Only the bar and the floating pill, which float over moving text, keep the blur ---- */
+html.rh .lg:not(.topbar):not(.float .pill){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.rh[data-mood="night"] :is(.foot,.card.lg:not(.about-box)){background-color:rgba(164,177,253,.11)}   /* the blur's saturate used to give the glass its blue cast over the dark room */
+html.rh[data-mood="night"] .fcol{background-color:rgba(240,235,215,.19)}   /* the footer boxes were glass on glass: lighter than the footer */
+html.rh .float .pill.lg{-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+
+/* ---- cards: content cards, glass cards (.lg), expandable cards (details, animated by site.js) and the home link cards ---- */
+.card{display:block;height:auto;padding:20px;border-radius:var(--r-lg);color:var(--ink);text-decoration:none;
+  transition:transform var(--dur-2) var(--soft-spring),box-shadow var(--dur-3) var(--ease),background-color var(--dur-3) var(--ease),opacity var(--dur-2) var(--ease)}
+.card:not(.lg){background:var(--card);box-shadow:var(--card-shadow)}
+html.rh[data-mood="day"] .card:not(.lg){background:rgba(255,255,255,.85)}
+a.card:active,details.card:not(.lifted):active{transform:scale(.98);transition-duration:var(--dur-1)}
+@media (hover:hover){
+  .card:hover{transform:translateY(-2px)}
+  .card:not(.lg):hover{box-shadow:var(--card-shadow),var(--shadow-2)}
+}
+.card :is(h2,h3){margin:0 0 var(--sp-2);font-size:1.2rem;font-weight:var(--w-semibold);letter-spacing:-.02em}
+.card p{margin:0;color:var(--muted)}
+.card p+p,.card p+ul,.card ul+p{margin-top:var(--sp-3)}
+.card ul{margin:0;padding-left:1.25em;color:var(--muted)}
+.card li+li{margin-top:var(--sp-1)}
+.card a:not(.pill){color:var(--ink);overflow-wrap:anywhere}
+/* links underline by fading the line in, not by switching it on */
+:is(.card a:not(.pill),.fcol a,.cd-list a){text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color var(--dur-1) var(--ease)}
+@media (hover:hover){:is(.card a:not(.pill),.fcol a,.cd-list a):hover{text-decoration-color:currentColor}}
+.ico{display:grid;place-items:center;width:100%;height:112px;border-radius:var(--r-md);background:color-mix(in oklab,#42d728 22%,transparent);color:var(--accent)}
+.ico svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.num{font-size:.8rem;font-weight:var(--w-semibold);letter-spacing:.06em;color:var(--muted)}
+/* fold card: closed it is a summary (icon, title, number, chevron) */
+details.card{padding:0}
+details.card summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);padding:20px 20px 24px;text-align:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary :is(h2,h3){display:flex;align-items:center;justify-content:center;margin:0;min-height:2.5em;font-size:1.3rem;line-height:1.25}   /* two lines reserved: closed cards share one height */
+details.card summary::after{content:"";width:9px;height:9px;margin-top:var(--sp-1);border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+  transform:rotate(45deg);transition:transform var(--dur-2) var(--ease)}
+details.card[open]:not(.closing) summary::after{transform:rotate(-135deg)}
+.fold-body{overflow:hidden;text-align:left}
+.card .fold-body>*{margin:0;padding:0 20px 16px}
+.card .fold-body>ul{padding-left:calc(20px + 1.25em)}
+.card .fold-body>:last-child{padding-bottom:24px}
+.fold-body li{color:var(--muted)}
+/* an opened card (see site.js): a placeholder keeps its slot, the card floats over the row as a glass panel, the row's other cards recede */
+.row[data-lift]>.card:not(.lifted){opacity:.25}   /* opacity only: a blur on the siblings costs a filter pass every frame of the morph */
+.card.lifted{position:absolute;z-index:20;transform:none}   /* same corner radius as the closed card: the panel only extends */
+@media (hover:hover){.row[data-lift]>.card:not(.lifted):hover,.card.lifted:hover{transform:none}}
+html.rh[data-mood] .card.lifted:not(.closing){background:color-mix(in oklab,var(--solid) 82%,transparent);
+  box-shadow:inset 0 var(--bw) 0 var(--edge),inset 0 0 14px -5px color-mix(in oklab,var(--edge) 50%,transparent),0 0 0 1px var(--hair),var(--shadow-3)}
+html.rh[data-mood] .card.lifted.settled:not(.closing){-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}   /* blurring a growing panel costs a frame or two each: the blur comes once it has grown */
+.card.lifted .fold-body>*{max-width:72ch;margin-inline:auto}
+/* close buttons (fold panel and dialogs) */
+.fold-x,.share-x{transition:background-color var(--dur-2) var(--ease),transform var(--dur-2) var(--soft-spring)}
+@media (hover:hover){.fold-x:hover,.share-x:hover{background:var(--glass-hi);transform:scale(1.06)}}
+.fold-x:active,.share-x:active{transform:scale(.97)}
+.fold-x{display:grid;position:absolute;top:var(--sp-4);right:var(--sp-4);z-index:3;opacity:0;visibility:hidden;width:36px;height:36px;place-items:center;border:0;border-radius:var(--r-pill);background:var(--glass);
+  box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--hair);color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer;   /* 16px in: the circle stays inside the panel's 28px corner */
+  transition:opacity 130ms linear,visibility 0s 130ms,background-color var(--dur-2) var(--ease),transform var(--dur-2) var(--soft-spring)}   /* gone at once when the close starts */
+/* fades in once the open morph (560ms) has ended */
+.lifted:not(.closing)>.fold-x{opacity:1;visibility:visible;transition:opacity 140ms linear 560ms,visibility 0s,background-color var(--dur-2) var(--ease),transform var(--dur-2) var(--soft-spring)}
+/* home link cards: glass cards in the approach row's grid (same width and height); the arrow slides 4px on hover */
+.link-card{display:flex;flex-direction:column;gap:var(--sp-2);text-align:center}
+.link-card h3{margin:0;font-size:1.3rem;line-height:1.25}
+.link-card .arrow{display:grid;align-self:flex-end;margin-top:auto;color:var(--ink);transition:transform var(--dur-2) var(--ease)}
+.link-card .arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.link-card:hover .arrow{transform:translateX(4px)}}
+html.rh[data-mood="day"] .link-card{background:rgba(255,255,255,.85)}
+
+/* ---- boxes: the about box under the hero, legal prose ---- */
+.card.lg.block{padding:24px}
+@media (hover:hover){.block.card:hover{transform:none}}
+html.rh .about-box{background:rgba(10,13,26,.78)}
+html.rh[data-mood="day"] .about-box{background:rgba(255,255,255,.9)}
+.about-box hr{width:100%;height:1px;margin:var(--sp-5) 0;border:0;background:var(--hair)}
+.about-box .text{max-width:70ch;margin-inline:auto}
+.about-box .text p{margin:0 0 var(--sp-3);color:var(--ink);line-height:1.65}
+.about-box .text p:last-child{margin-bottom:0}
+.prose{width:min(760px,100% - 32px);overflow-wrap:anywhere}
+.prose h2{margin:var(--sp-5) 0 var(--sp-3);font-size:1.25rem;font-weight:var(--w-semibold);letter-spacing:-.02em}
+.prose>:first-child{margin-top:0}
+.prose p,.prose li{color:var(--ink);line-height:1.65}
+.prose p{margin:0 0 var(--sp-3)}
+.prose .pill{margin-top:var(--sp-2)}
+/* the way back from a legal text: as far under the prose box as it is above the footer (the footer's own 72px / 32px gap is kept on other pages) */
+.legal-back{margin-top:var(--sp-6)}
+main:has(.legal-back)~.foot{margin-top:var(--sp-6)}
+
+/* ---- team: a card per member; its bio opens with the fold morph ---- */
+.member{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.member img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 50%;transform-origin:0 0;border-radius:var(--r-md)}   /* one box ratio and crop at rest and mid-morph: only a transform moves it */
+.member h3{display:flex;align-items:center;margin:var(--sp-2) 0 0;min-height:2.5em;line-height:1.25}   /* two lines reserved, like the role */
+.member .role{min-height:2.7em;color:var(--muted);font-size:.9rem;line-height:1.35}   /* two lines reserved: team cards share one height */
+.member.lifted{display:grid;grid-template-columns:minmax(0,1fr)}
+.member.lifted img{max-width:240px}
+.member.lifted .fold-body>*{margin-inline:0}
+.bio{width:100%}
+.bio summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:var(--sp-2);padding:6px 4px;font-weight:var(--w-medium);color:var(--ink)}
+.bio summary::-webkit-details-marker{display:none}
+.bio summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform var(--dur-2) var(--ease)}
+.bio[open]:not(.closing) summary::after{transform:rotate(-135deg)}
+.bio .fold-body p{padding:var(--sp-2) 0 0;text-align:left;font-size:.92rem}
+.member .links{display:flex;gap:var(--sp-2)}
+.member .links a{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-pill);box-shadow:0 0 0 1px var(--hair);color:var(--ink);
+  transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease),transform var(--dur-2) var(--soft-spring)}
+@media (hover:hover){.member .links a:hover{background:var(--accent-fill);color:#fff;transform:translateY(-2px) scale(1.03)}}
+.member .links a:active{transform:scale(.97)}
+.member .links svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (min-width:700px){
+  .member.lifted{grid-template-columns:200px minmax(0,1fr);column-gap:var(--sp-5);justify-items:start;align-items:start;text-align:left}
+  .member.lifted img{grid-column:1;grid-row:1 / span 4}
+  .member.lifted h3{min-height:0;margin-top:0}
+  .member.lifted .role{min-height:0}
+}
+
+/* ---- legal: the four policy pills under the cards ---- */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-3)}
+.chips .pill{font-weight:var(--w-medium);box-shadow:0 0 0 1px var(--hair)}
+
+/* ---- news: skeleton cards that look like articles waiting; the shimmer plays twice, then rests (a page at rest runs no animation) ---- */
+.news-note{margin-top:var(--sp-5)}
+.news-note p{max-width:60ch;margin:0 auto var(--sp-3);font-size:.95rem}
+.news-note .pill{min-height:38px;padding:6px 16px;font-size:.9rem}
+.skels{margin-top:var(--sp-4)}
+.skel{display:flex;flex-direction:column;gap:var(--sp-2);padding:16px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--card-shadow)}
+html.rh[data-mood="day"] .skel{background:rgba(255,255,255,.85)}
+.skel i{display:block;height:10px;border-radius:var(--r-pill);background:linear-gradient(100deg,var(--hair) 30%,var(--glass-hi) 50%,var(--hair) 70%) 100% 0/300% 100%;animation:shimmer 1.8s linear 2}
+.skel .skel-img{height:130px;margin-bottom:var(--sp-2);border-radius:var(--r-md)}
+.skel .w40{width:40%}.skel .w60{width:60%}.skel .w70{width:70%}
+.skel .t{height:16px}
+@keyframes shimmer{to{background-position:0 0}}
+
+/* ---- footer: full-width glass flush with the bottom; the bottom padding clears the floating pill ---- */
+.foot{width:100%;margin-top:72px;padding:var(--sp-5) 0 calc(88px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;font-size:.92rem}
+.fhead{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-5);text-align:center}
+.fhead img{display:block;height:28px;width:auto;max-width:100%}
+.fhead p{margin:0;color:var(--muted);font-size:.85rem}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-4)}
+.fcol{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;padding:16px;border-radius:var(--r-lg)}
+html.rh[data-mood="day"] .fcol{background:rgba(255,255,255,.85);background-image:none}
+.fcol h4{display:flex;align-items:center;justify-content:center;gap:var(--sp-2);margin:0 -12px var(--sp-2);color:var(--muted);font-size:.75rem;font-weight:var(--w-semibold);letter-spacing:.08em;text-transform:uppercase}
+.fcol h4::before,.fcol h4::after{content:"";flex:1;height:2px;border-radius:var(--r-pill);background:var(--accent)}
+.fcol a,.fcol .addr{color:var(--ink);line-height:1.6}
+.fcol .addr{white-space:nowrap;font-size:.8rem;color:var(--muted)}
+.fbot{margin:var(--sp-4) 0 0;text-align:center;color:var(--muted);font-size:.85rem}
+@media (min-width:721px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:721px) and (max-width:860px){.fcol .addr{white-space:normal}}
+@media (min-width:861px) and (max-width:1000px){.fcol .addr{font-size:.75rem}}
+
+/* ---- floating contact pill: brighter than the bar's glass so it reads over any page (near-opaque white in Day, lit glass with a rim in Night) ---- */
+.float{position:fixed;left:0;right:0;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));z-index:30;display:flex;justify-content:center;pointer-events:none}
+.float .pill{--pill-bg:rgba(255,255,255,.26);--pill-sh:inset 0 1px 0 var(--edge),0 0 0 1px rgba(255,255,255,.45),0 10px 28px -10px rgba(0,0,0,.55);
+  pointer-events:auto;background-color:var(--pill-bg);box-shadow:var(--pill-sh)}
+html.rh[data-mood="day"] .float .pill{--pill-bg:rgba(255,255,255,.97);--pill-sh:0 0 0 1px rgba(16,21,42,.06),0 10px 28px -10px rgba(16,21,42,.4)}
+@media (hover:hover){.float .pill:hover{background-color:rgba(255,255,255,.36)}html.rh[data-mood="day"] .float .pill:hover{background-color:#fff}}
+/* touch: the kit's pill hover (lift, sheen, glow) would stick after a tap, so a hovered pill looks at rest and a press shrinks it a little */
+@media (hover:none){
+  html.rh :is(a,button).pill:hover{transform:none;background-position:115% 0;background-color:var(--pill-bg,var(--glass));box-shadow:var(--pill-sh,none)}
+  html.rh :is(a,button).pill:hover::before{filter:none}
+  html.rh :is(a,button).pill:active{transform:scale(.98)}
+}
+
+/* ---- dialogs and sheet (kit .share-ov / .share-box): the contact dialog and the phone menu sheet, both grow out of their button ---- */
+/* never opacity < 1 on the overlay or the box: an ancestor with it is a backdrop root, so the box's blur would see only the scrim until the fade ends.
+   The scrim fades by its colour (and blur), the box stays opaque while it moves and vanishes in its last 60ms, its children fade softly */
+.share-ov{overflow-y:auto;transition:background-color var(--dur-2) var(--ease),backdrop-filter var(--dur-2) var(--ease)}
+.share-ov:not(.is-open){background-color:transparent;backdrop-filter:blur(0)}
+.share-box{margin:auto;transition:transform var(--dur-2) var(--ease)}
+.share-ov:not(.is-open) .share-box{transform:translateY(18px) scale(.96);visibility:hidden;transition:transform var(--dur-2) var(--ease),visibility 60ms linear calc(var(--dur-2) - 60ms)}
+.share-box>*{transition:opacity var(--dur-2) var(--ease)}
+.share-ov:not(.is-open) .share-box>*{opacity:0}
+.share-btn[aria-current]{background:var(--ink);color:var(--room)}
+.sheet-nav{display:grid;gap:var(--sp-2)}
+.sheet-langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+/* contact dialog: the box is clear glass (the page shows through, blurred); every line to read sits on its own frosted capsule.
+   The scrim carries no blur of its own: a backdrop-filter parent would hide the page from the box's blur */
+#contact-dlg{--fr:rgba(22,26,40,.78);background:color-mix(in oklab,var(--room) 22%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none}
+#contact-dlg:not(.is-open){background-color:transparent}
+html.rh[data-mood="day"] #contact-dlg{--fr:rgba(255,255,255,.84)}
+#contact-dlg .share-box{background:var(--glass) linear-gradient(155deg,rgb(255 255 255 / .14),rgb(255 255 255 / 0) 42%);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:inset 0 var(--bw) 0 var(--edge),inset 0 -1px 1px color-mix(in oklab,var(--edge) 35%,transparent),inset 0 0 14px -5px color-mix(in oklab,var(--edge) 50%,transparent),0 0 0 1px var(--hair),var(--shadow-3)}
+html.rh[data-mood="day"] #contact-dlg .share-box{background-color:rgba(255,255,255,.3)}
+#contact-dlg :is(.share-head,.cd-intro,.cd-list>div,.share-btn:not(.main)){background:var(--fr);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--hair)}
+@media (hover:hover){#contact-dlg .share-btn:not(.main):hover{background:color-mix(in oklab,var(--fr),var(--ink) 12%)}}
+#contact-dlg .share-head{padding:6px 6px 6px 18px;border-radius:var(--r-pill)}
+#contact-dlg .cd-intro{padding:10px 18px;border-radius:var(--r-lg)}
+.cd-list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.cd-list>div{display:flex;flex-direction:column;gap:2px;padding:10px 18px;border-radius:var(--r-lg)}
+.cd-list span{font-size:.72rem;font-weight:var(--w-semibold);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cd-list a{color:var(--ink)}
+
+/* ---- phone (under 900px): the room is plain (no fluted glass) with a soft accent glow; one rhythm for gaps (12), gutters (16), section
+   padding (32), radii (cards 20, big boxes 28); the touch devices get no hover and a short press ---- */
+@media (max-width:899px){
+  html.rh::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(ellipse 110% 38% at 50% 0,color-mix(in oklab,var(--accent) 15%,transparent),transparent),
+    radial-gradient(ellipse 110% 30% at 50% 100%,color-mix(in oklab,var(--accent) 10%,transparent),transparent)}   /* a composited layer: a fixed background repaints on every scroll */
+  body{background:transparent}
+  :is(a,button,summary){-webkit-tap-highlight-color:transparent}
+  .sec{padding:var(--sp-6) 0}
+  .sec:has(+.row){padding-bottom:0}
+  .sec+.row{margin-top:var(--sp-3)}
+  .sec h2{margin-bottom:var(--sp-4)}
+  .row,.grid,.fgrid{gap:var(--sp-3)}
+  .card.lg.block{border-radius:var(--r-xl)}
+  .skel i{animation:none}   /* nothing moves on a phone */
+  /* top bar: back arrow, logo | switch, Menu, all 40px tall and centred */
+  .topbar{gap:var(--sp-2)}
+  .topbar a.pill.back{width:40px;height:40px}
+  .topbar :is(a,button).pill{min-height:40px}
+  .topbar .seg{width:80px;height:40px;border-radius:20px}
+  .topbar .menu-btn{height:40px}
+  .brand{display:flex;align-items:center;min-height:40px}
+  .fold-x,.share-x{width:40px;height:40px}
+  /* hero */
+  .hero{padding:var(--sp-5);gap:var(--sp-4)}
+  .hero .eyebrow{display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:var(--sp-2);letter-spacing:.12em;line-height:1.5;text-align:center}   /* the dot stays with the first line; a long text wraps under itself */
+  .hero .eyebrow i{margin-top:.55em}
+  /* milestones: number beside its label, three rows, so a label never runs past two lines */
+  .hero .milestones{max-width:none;grid-template-columns:minmax(0,1fr)}
+  .hero .milestones li{display:grid;grid-template-columns:minmax(0,5.5rem) minmax(0,1fr);align-items:center;column-gap:var(--sp-4);padding:var(--sp-2) 0;text-align:left}
+  .hero .milestones li+li::before{inset:0 0 auto 0;width:auto;height:1px;background:linear-gradient(90deg,transparent,var(--muted),transparent)}
+  .hero .milestones b{font-size:2rem;text-align:right}
+  .hero .milestones span{margin:0;font-size:.85rem}
+  /* footer */
+  .foot{margin-top:var(--sp-6);border-radius:var(--r-xl) var(--r-xl) 0 0}
+  /* menu sheet: a part of the bar, hanging from it at the bar's width; links are full-width pills of one height */
+  #menu-sheet{align-items:flex-start;padding:calc(12px + 56px + var(--sp-2)) var(--sp-4) var(--sp-4)}
+  #menu-sheet .share-box{width:100%;margin:0;padding:var(--sp-4)}
+  #menu-sheet .share-btn{min-height:48px}
+  /* contact dialog: a sheet sitting just above the floating pill */
+  #contact-dlg{align-items:flex-end;padding-bottom:calc(max(16px,env(safe-area-inset-bottom) + 8px) + 46px + var(--sp-3))}
+}
+@media (max-width:599px){
+  /* fold cards: a compact row, icon | title and number | chevron; opening still morphs the card down in place */
+  details.card summary{display:grid;grid-template:"ico title chev" auto "ico num chev" auto/48px minmax(0,1fr) 36px;align-content:center;align-items:center;column-gap:var(--sp-3);row-gap:2px;padding:var(--sp-3) var(--sp-4);text-align:left}
+  details.card summary .ico{grid-area:ico;width:48px;height:48px}
+  details.card summary .ico svg{width:22px;height:22px}
+  details.card summary :is(h2,h3){grid-area:title;display:block;min-height:0;font-size:1.05rem;line-height:1.2}
+  details.card summary .num{grid-area:num}
+  details.card summary::after{grid-area:chev;justify-self:center;margin:0;transition:transform var(--dur-2) var(--ease),opacity var(--dur-1) var(--ease)}
+  details.card.lifted:not(.closing) summary::after{opacity:0}   /* the close button takes the chevron's place */
+  .card .fold-body>*{padding:0 var(--sp-4) var(--sp-3)}
+  .card .fold-body>ul{padding-left:calc(var(--sp-4) + 1.25em)}
+  .card .fold-body>:last-child{padding-bottom:var(--sp-5)}
+  /* home link cards: the same row, an arrow at the end */
+  .link-card{display:grid;grid-template:"ico title arr" auto "ico text arr" auto/48px minmax(0,1fr) 20px;align-content:center;align-items:center;column-gap:var(--sp-3);row-gap:2px;padding:var(--sp-3) var(--sp-4);text-align:left}
+  .link-card .ico{grid-area:ico;width:48px;height:48px}
+  .link-card .ico svg{width:22px;height:22px}
+  .link-card h3{grid-area:title;font-size:1.05rem}
+  .link-card p{grid-area:text;overflow:hidden;font-size:.85rem;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+  .link-card .arrow{grid-area:arr;align-self:center;margin:0}
+  /* team: photo | name and role, then the bio link with the two icons at the end of the same row; the bio text opens across the full width */
+  .member,.member.lifted{display:grid;grid-template:"img name" auto "img role" auto "bio links" auto/64px minmax(0,1fr);align-items:center;justify-items:start;column-gap:var(--sp-3);row-gap:0;padding:var(--sp-3) var(--sp-4);text-align:left}
+  .member img,.member.lifted img{grid-area:img;width:64px;height:64px;max-width:none}
+  .member h3,.member.lifted h3{grid-area:name;align-self:end;min-height:0;margin:0}
+  .member .role,.member.lifted .role{grid-area:role;align-self:start;min-height:0}
+  .member .links{grid-area:links;justify-self:end;align-self:start;position:relative;z-index:1}
+  .bio{grid-column:1 / -1;grid-row:3}   /* shares row 3 with the icons, which sit on its right */
+  /* legal: the policy pills, two equal columns */
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+  .chips .pill{text-align:center;font-size:.9rem;line-height:1.25}
+  /* news: skeletons as compact rows, a small image beside four lines */
+  .skels{margin-top:var(--sp-3)}
+  .skel{display:grid;grid-template-columns:72px minmax(0,1fr);gap:var(--sp-2) var(--sp-3);padding:var(--sp-4)}
+  .skel .skel-img{grid-row:1 / span 4;height:auto;margin:0}
+  .skel i:not(.skel-img){grid-column:2}
+  .skel i:nth-child(n+6){display:none}
+  #contact-dlg .share-box{width:100%}
+  #contact-dlg :is(.cd-intro,.cd-list>div){border-radius:var(--r-md)}
+}
+@media (max-width:359px){.chips{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- page to page (cross-document view transitions; browsers without them just navigate): the root cross-fades with no movement,
+   so the bar and the shell glass stay in the live root snapshot (own names would freeze them and stop their backdrop blur);
+   the title drop morphs (on home it grows out of the bar and melts back into it); the logo slides to its place and the back arrow
+   slides in or out. The glass boxes on screen (box-1.., named by the head script in build.py) reshape into the next page's boxes as
+   empty skeletons with one soft sheen: their text fades out first, the new text fades in once the shapes have settled ---- */
+@view-transition{navigation:auto}
+.blob{view-transition-name:title}
+.brand img{view-transition-name:brand}   /* the picture, not the link: the link's padding changes between pages, the logo's ratio never does */
+.topbar a.back{view-transition-name:back}
+::view-transition{background:var(--room)}
+::view-transition-group(*){animation-duration:var(--dur-3);animation-timing-function:var(--ease)}
+::view-transition-old(root){animation:vt-fade-out var(--dur-3) var(--ease) both}
+::view-transition-new(root){animation:vt-fade var(--dur-3) var(--ease) both}
+::view-transition-old(title),::view-transition-new(title){inset:auto;left:50%;top:50%;translate:-50% -50%;width:auto;height:auto}   /* the text keeps its own size, centred in the morphing group: never stretched */
+::view-transition-new(title):only-child{transform-origin:50% 0;animation:vt-title-in var(--dur-3) var(--ease) both}
+::view-transition-old(title):only-child{transform-origin:50% 0;animation:vt-title-out var(--dur-3) var(--ease) both}
+::view-transition-new(back):only-child{animation:back-in var(--dur-3) var(--ease) both}
+::view-transition-old(back):only-child{animation:vt-back-out var(--dur-3) var(--ease) both}
+::view-transition-image-pair(*.box){overflow:clip;border-radius:var(--r-lg);background:linear-gradient(100deg,transparent 35%,var(--vt-sheen) 50%,transparent 65%) 100% 0/300% 100% no-repeat;
+  animation:vt-skel var(--dur-3) linear both}
+::view-transition-old(*.box),::view-transition-new(*.box){inset:0 auto auto 50%;translate:-50% 0;width:auto;height:auto}   /* natural size, top centre: text is never stretched */
+::view-transition-group(float){z-index:1}   /* a box only the new page has would come later in the overlay and cover the contact pill */
+::view-transition-old(*.box){animation:vt-fade-out calc(var(--dur-3) * .25) linear both}
+::view-transition-new(*.box){animation:vt-fade calc(var(--dur-3) * .35) linear calc(var(--dur-3) * .65) both}
+@keyframes vt-fade{from{opacity:0}}
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes vt-title-in{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+@keyframes vt-title-out{to{opacity:0;transform:translateY(-14px) scale(.9)}}
+@keyframes vt-back-out{to{opacity:0;translate:-12px 0}}
+/* the empty shape: glass while the old text has gone and the new one is not in yet; the sheen crosses it once */
+@keyframes vt-skel{15%{background-position:100% 0}25%,65%{background-color:var(--vt-skel);box-shadow:inset 0 var(--bw) 0 var(--edge),0 0 0 1px var(--hair)}75%,to{background-position:0 0}}
+
+/* ---- Night / Day: one cross-fade of the page (site.js) instead of every element easing its colours; the switch's thumb still slides ---- */
+html.rh.mood-swap,html.rh.mood-swap *:not(.thumb),html.rh.mood-swap *::before,html.rh.mood-swap *::after{transition:none!important}
+
+/* ---- reduced motion ---- */
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  ::view-transition-group(*){animation-duration:0s}
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:var(--dur-2)}
+  ::view-transition-new(root),::view-transition-new(title):only-child,::view-transition-new(back):only-child{animation:vt-fade var(--dur-2) both}
+  ::view-transition-old(root),::view-transition-old(title):only-child,::view-transition-old(back):only-child{animation:vt-fade-out var(--dur-2) both}
+}
