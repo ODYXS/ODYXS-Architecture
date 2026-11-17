@@ -19,6 +19,9 @@ slidable Night / Day, equal-cell top bar, glass card). The Momentum site layer w
 | `design.js` | The Night / Day choice, the switch (click, arrow keys, slide), the glass lens | Always |
 | `flute.js` | `mountFlute()`: the fluted glass room behind the page (WebGL, with a CSS stand-in) | The page has a landing or hero room |
 | `demo.html` | Every part of the kit on one page | Before building, to see the look |
+| `tokens.css` and `TOKENS.md` | One paste-ready token block (colours for Night and Day, radii, spacing, motion, shadows, gradients, z-index scale) and the breakpoint scale | Starting a project, or setting overrides |
+| `COMPONENTS.md` | Every component with its states (hover, active, focus, current, disabled) and the form controls | Building or restyling a component or a form |
+| `HUB.md` | Revision Hub parts not in the kit: course shell and tabs, carousel, hub-to-course transitions, quiz and flashcard UI, account, motion inventory | Building a course or app style site |
 | `patterns/` and `PATTERNS.md` | The site layer from Momentum (`site.css`, `site.js`, `head-transitions.js`) and its catalog with line numbers | A full site: top bar, title blob, fold cards, overlays, page transitions |
 | `LOGO.md` and `logo/` | The logo method, the E1 files, glass tile, tab icon, intro video, `render.py`, the Orchestra example | Making a mark, a tab icon or an intro |
 | `BUILD.md` | Stack, commands, tests, deploy, languages, code conventions, new-site checklist | Starting, building, testing or deploying a site |

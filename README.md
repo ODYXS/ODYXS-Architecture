@@ -31,6 +31,10 @@ ODYXS-Architecture/
   design.js          Night / Day choice, the switch, the glass lens
   flute.js           the fluted glass room behind the page (WebGL, with a CSS stand-in)
   demo.html          every part of the kit on one page
+  tokens.css         paste-ready token block: colours, radii, spacing, motion, shadows, z-index scale
+  TOKENS.md          how to use it, plus the breakpoint and z-index scales
+  COMPONENTS.md      every component with its states, and the form controls
+  HUB.md             Revision Hub course shell, carousel, transitions, quiz UI, motion inventory
   PATTERNS.md        the Momentum site layer: markup contract, catalog with line numbers, overrides
   patterns/
     site.css         site styles (top bar, title blob, cards, overlays, transitions)
