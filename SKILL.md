@@ -9,7 +9,7 @@ The design and build signature of ODYXS. It is the look of https://revision-hub.
 pale Day room, one typeface, one scale for everything. This skill turns a link, a page or an idea into that look. It also says
 how to draw the logo and how to build, test and deploy the site. The kit was last synced on 13 November 2026 (fluted glass,
 slidable Night / Day, equal-cell top bar, glass card). The Momentum site layer was taken from the momentum-site commit 58bbe39
-(14 November 2026).
+(14 November 2026). Revision Hub's own additions of 10 December 2026 (one shared bar height, edge to edge header with blur fade, quiz foot between the round buttons, Off | On setting row, locked pill, blocked-page card, verified checkmark, endless list carousel, bubble morph, installable app) are in COMPONENTS.md section 7 and HUB.md section 10.
 
 ## Files in this skill
 
@@ -20,6 +20,7 @@ slidable Night / Day, equal-cell top bar, glass card). The Momentum site layer w
 | `flute.js` | `mountFlute()`: the fluted glass room behind the page (WebGL, with a CSS stand-in) | The page has a landing or hero room |
 | `demo.html` | Every part of the kit on one page | Before building, to see the look |
 | `tokens.css` and `TOKENS.md` | One paste-ready token block (colours for Night and Day, radii, spacing, motion, shadows, gradients, z-index scale) and the breakpoint scale | Starting a project, or setting overrides |
+| `COMPONENT-LIBRARY-LIST.md` | The index: every component by the task it fits (action, setting, list, card, form, dialog, quiz, status, bars, floating buttons, installable app), with its markup, size and source file | **First**, whenever the task builds or restyles any UI: pick the component here, then open the file it points to |
 | `COMPONENTS.md` | Every component with its states (hover, active, focus, current, disabled) and the form controls | Building or restyling a component or a form |
 | `HUB.md` | Revision Hub parts not in the kit: course shell and tabs, carousel, hub-to-course transitions, quiz and flashcard UI, account, motion inventory | Building a course or app style site |
 | `patterns/` and `PATTERNS.md` | The site layer from Momentum (`site.css`, `site.js`, `head-transitions.js`) and its catalog with line numbers | A full site: top bar, title blob, fold cards, overlays, page transitions |
@@ -44,13 +45,14 @@ slidable Night / Day, equal-cell top bar, glass card). The Momentum site layer w
 2. **Map, do not trace.** Keep the structure, the information, the features and the behaviour. Drop the source's colours, fonts,
    radii, shadows and layout habits: those come from this design. Match each part to one below (a nav bar is a glass dock,
    buttons are pills, a card is glass or content glass, a switch is the segmented control, a modal is the dialog).
-3. **Choose layers.** A simple page takes the kit only. A full site with a top bar, a title blob, fold cards, overlays and
+3. **Pick components from the list.** Open `COMPONENT-LIBRARY-LIST.md`, match each need of the page to a listed component, and open the file it names for the markup and sizes. Then check nested shapes with the corner radius harmonizer (COMPONENTS.md section 8).
+4. **Choose layers.** A simple page takes the kit only. A full site with a top bar, a title blob, fold cards, overlays and
    page transitions takes the kit plus `patterns/`: read `PATTERNS.md`, then lift only the blocks the page needs.
-4. **Build** plain HTML, CSS and vanilla JS, no framework, no CDN. The only outside request is Google Fonts for Geist
+5. **Build** plain HTML, CSS and vanilla JS, no framework, no CDN. The only outside request is Google Fonts for Geist
    (`family=Geist:wght@300..700`). Copy `design.css` and `design.js` in and inline them (and the site layer if chosen), one self-contained
    page, then the page's own CSS written on the tokens. Make the project's own logo with `LOGO.md`. Build and test as `BUILD.md` says.
-5. **Check** at 360, 390 and 1280 px, in Night and in Day: no sideways scroll, readable text, visible focus, nothing clipped.
-6. **Say what was copied and what was changed.** Mention anything you could not reproduce.
+6. **Check** at 360, 390 and 1280 px, in Night and in Day: no sideways scroll, readable text, visible focus, nothing clipped.
+7. **Say what was copied and what was changed.** Mention anything you could not reproduce.
 
 ## Rights
 
@@ -69,6 +71,7 @@ site it is, ask once.
   colour of the section; filled buttons use `--accent-fill` with white text. The iridescent rim colours (`--iris`) mark only the
   main action. Semantic colours (good, bad) stay separate from the accent.
 - **Radii:** `--r-xs 6`, `--r-sm 10`, `--r-md 14`, `--r-lg 20`, `--r-xl 28`, `--r-pill 999`. Controls and bars are pills; cards
+- **Corner radius harmonizer:** inner radius = outer radius - the gap between them (never below 0); a control inside a pill bar is `bar height - 2 x gap` high and a pill itself, so the ring is even on all four sides. Values, CSS and a console check: COMPONENTS.md section 8.
   20 to 28. Nested shapes are concentric (inner radius = outer radius - padding).
 - **Borders:** `--bw 1px` hairline, `--bw-strong 2px`, `--bw-rim 1.2px` for the glass rim. Focus ring: 2.5 px, `--ink`, offset 3.
 - **Spacing:** `--sp-1..6` = 4, 8, 12, 16, 24, 32 px, used for gaps. Card padding 20 px, air over a card's button 16 px.

@@ -247,6 +247,8 @@ All motion respects reduced motion: base.css:340-346, hub.css:491-495, `RH.reduc
 | Language morph | switch language | 1 s, 340 ms thumb lead, 2.5 s cap | `cubic-bezier(.45,0,.2,1)` | base.css:49-69, base.js:173 |
 | Language frost | switch, no morph | .65 s out, 1.1 s in | `cubic-bezier(.45,0,.3,1)`, `cubic-bezier(.25,.1,.25,1)` | base.css:39-40 |
 | Intro video | first visit per tab | 2.4 s, melt out 1.1 s, 3 s start limit, 7 s cap | `cubic-bezier(.22,1,.36,1)` | intro.css:2-4, intro.js:36-37 |
+| Updates to Ask AI bubble morph | enter a course | 620 ms box, 360 ms face (160 ms delay) | `cubic-bezier(.32,.72,0,1)`, `ease-out` | hub/hub.js (`nbToAsk`) |
+| Carousel slide (list cards) | arrows, drag, wheel, keys | .4 s | `cubic-bezier(.32,.72,0,1)` | fb/feedback.css (`.rv-track.rv-slide`) |
 
 ## 8. Saved-progress keys
 
@@ -275,3 +277,31 @@ Specific to EDHEC, do not copy:
 - The Google button content, the login flow and its error messages, the account-sharing wording.
 - The Pricing view (closed to visitors), Business Software's Word / Excel view, Ask AI, the intro video with the E1 logo, the hidden key sequence and its nine-language lines.
 - The hub's WebGL corridor is optional: it is large. A new project can take the flat card row (`.hub-flat`) and the dock without it.
+
+## 10. Added 10 December 2026
+
+Source files: `hub/hub.js`, `hub/hub.css`, `fb/feedback.js`, `fb/feedback.css`, `base/base.css`, `hub/manifest.webmanifest`. Components with their states are in COMPONENTS.md section 7; this section holds the behaviour and the reasons.
+
+### Bubble to bubble morph (Updates to Ask AI)
+The hub's round Updates bubble (`#notifyBubble`, class `nb`) turns into the course pages' Ask AI bubble (`.ask-fab`) when a course is entered, so the Ask AI bubble that appears on the course page is exactly where it ended.
+- `nbToAsk()` runs in the Enter-course handlers, before `RH.go(...)` (which waits 700 ms). It does nothing under reduced motion, and runs once (`toAsk` flag).
+- It measures the bubble (`getBoundingClientRect`), adds `nb-ask` (the Ask AI look: bottom-left corner `max(16px, safe area)`, min-height 48px, padding 12px 20px 12px 16px, radius 25px; 13px padding under 600px), swaps the icon for the Ask AI icon and its label, measures again, then animates with the Web Animations API from the first box to the second: `left, top, width, height, borderRadius`, 620 ms, `cubic-bezier(.32,.72,0,1)`.
+- The new children fade in from `opacity:0; filter:blur(6px)` to sharp, 360 ms, 160 ms delay, `ease-out`, `fill:'backwards'`.
+- Rule: the two bubbles' size, corner and radius stay in step. If you change `.ask-fab`, change `.nb-ask` too.
+
+### Settings that need the browser's permission (notifications)
+- Ask the permission inside the click handler, before any `await` (a browser may drop a request made after an async step). The pop-up's Yes button and the Off | On switch both call the same `turnOn()`.
+- The switch shows the real state (permission plus a live subscription), not the last click; the status line under the title says the same in words. A denied permission says so and leaves the switch Off.
+- Same switch kit as Night / Day and the language switch (`.seg` with a `.thumb`), so no new control was invented.
+
+### Reviews tied to accounts
+- No name field in the form. A logged-in poster's review carries the account name and `verified`; a logged-out review has neither. The checkmark (`.fb-tick`) is public, the name only for logged-in visitors; names typed before this rule stay hidden.
+- Totals count a hub-wide review once (a `Set` of the keys `all` and the course).
+
+### Installable app
+- `hub/manifest.webmanifest`: `id` and `start_url` and `scope` all `/`, `display:standalone`, `background_color` and `theme_color` `#0a0d1a`, name and short name "Revision Hub".
+- Icons (`hub/icons/`, from the E1 white-on-black logo): `icon-192.png`, `icon-512.png` (purpose any), `maskable-512.png` (the mark inside the central 70% on solid black), and `apple-touch-icon.png` (180px). Every page links `<link rel="manifest">` and `<link rel="apple-touch-icon">`.
+- With the service worker (`/sw.js`) Chrome offers "Install app" and builds a real app in the drawer. A shortcut only appears when the manifest or the worker is missing.
+
+### Features that cannot run on a phone
+Gate with CSS only, with one media query: `(max-width:700px), (pointer:coarse) and (max-height:500px)`. The hub swaps the action for a locked pill; the page itself shows a blocked-page card above `#app`. No script, so a window resized across the line updates by itself.
